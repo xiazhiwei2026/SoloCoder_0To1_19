@@ -280,12 +280,24 @@ class CTViewer(QMainWindow):
         spacing = self.ct_image.GetSpacing()
         origin = self.ct_image.GetOrigin()
         
+        # SimpleITK的GetArrayFromImage返回的数组形状是(z, y, x)
+        # PyVista的ImageData dimensions需要是(x, y, z)
+        z_size, y_size, x_size = self.ct_array.shape
+        
         # 转换为pyvista的ImageData（旧版本称为UniformGrid）
         grid = pv.ImageData()
-        grid.dimensions = self.ct_array.shape[::-1]  # pyvista使用(x,y,z)顺序
+        grid.dimensions = (x_size, y_size, z_size)
         grid.spacing = spacing
         grid.origin = origin
-        grid.cell_data["values"] = self.ct_array.flatten(order="F")
+        
+        # SimpleITK的数组是(z, y, x)顺序，需要转换为(x, y, z)顺序
+        # 然后展平为1D数组用于point_data
+        # transpose将(z, y, x)转换为(x, y, z)
+        ct_array_transposed = self.ct_array.transpose(2, 1, 0)
+        
+        # 使用point_data存储体素值
+        # 对于dimensions为(dx, dy, dz)的ImageData，点的数量是dx * dy * dz
+        grid.point_data["values"] = ct_array_transposed.flatten()
         
         # 添加体素显示
         # 使用阈值提取不同密度的组织
