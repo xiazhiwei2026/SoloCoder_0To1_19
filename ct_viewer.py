@@ -280,8 +280,8 @@ class CTViewer(QMainWindow):
         spacing = self.ct_image.GetSpacing()
         origin = self.ct_image.GetOrigin()
         
-        # 转换为pyvista的UniformGrid
-        grid = pv.UniformGrid()
+        # 转换为pyvista的ImageData（旧版本称为UniformGrid）
+        grid = pv.ImageData()
         grid.dimensions = self.ct_array.shape[::-1]  # pyvista使用(x,y,z)顺序
         grid.spacing = spacing
         grid.origin = origin
